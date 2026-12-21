@@ -1,0 +1,62 @@
+# Configuration file for `prek`, a git hook framework written in Rust.
+# See https://prek.j178.dev for more information.
+#:schema https://www.schemastore.org/prek.json
+
+[[repos]]
+repo = "builtin"
+hooks = [
+    { id = "trailing-whitespace" },
+    { id = "check-added-large-files" },
+    { id = "check-case-conflict" },
+    { id = "check-illegal-windows-names" },
+    { id = "end-of-file-fixer" },
+    { id = "check-json" },
+    { id = "check-toml" },
+    { id = "check-vcs-permalinks" },
+    { id = "check-yaml" },
+    {
+        id = "mixed-line-ending",
+        args = ["--fix=lf"]
+    },
+]
+
+[[repos]]
+repo = "https://github.com/pre-commit/pre-commit-hooks"
+rev = "v6.0.0"
+hooks = [
+    { id = "check-ast" },
+    {
+        id = "name-tests-test",
+        args = ["--pytest-test-first"]
+    }
+]
+
+[[repos]]
+repo = "https://github.com/astral-sh/ruff-pre-commit"
+rev = "v0.17.7"
+hooks = [
+    {
+        id = "ruff-check",
+        name = "ruff check (lint)",
+        types_or = [ "python", "pyi", "pyproject" ],
+        args = ["--fix"]
+    },
+    { id = "ruff-format" }
+]
+
+[[repos]]
+repo = "https://github.com/pyrefly-org/pyrefly-pre-commit"
+rev = "1.5.3"  # Note: this is the version of the pre-commit hook, NOT the pyrefly version used for type checking
+hooks = [
+    {
+        id = "pyrefly-check",
+        name = "pyrefly (type check)",
+        pass_filenames = false,  # Recommended to do full repo checks. However, you can change this to `true` to only check changed files
+        language = "system"  # Use system-installed pyrefly
+    },
+      {
+        id = "pyrefly-coverage-check",
+        pass_filenames = false,  # Recommended to do full repo checks. However, you can change this to `true` to only check changed files
+        language = "system"  # Use system-installed pyrefly
+      }
+]
