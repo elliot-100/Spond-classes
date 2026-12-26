@@ -69,13 +69,12 @@ asyncio.run(main())
 
 ## Documentation
 
-Full API documentation is published at https://elliot-100.github.io/Spond-classes/ and
-is also included as HTML in the package source `docs` folder.
+Full API documentation is published at https://elliot-100.github.io/Spond-classes/.
 
 
 ## Development
 
-Build documentation:
+Serve documentation locally:
 ```shell
-uv run pdoc src/spond_classes -d numpy -t docs_templates -o docs
+uv run pdoc src/spond_classes -d numpy -t docs_templates
 ```
