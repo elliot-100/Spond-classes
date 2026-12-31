@@ -5,13 +5,14 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING, Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import AliasPath, BaseModel, Field
 
 from .typing import _ensure_dict
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+    from .group import Group
     from .typing import DictFromJSON
 
 
@@ -64,6 +65,10 @@ class Event(BaseModel):
     Derived from `startTimestamp` in Spond API."""
 
     # Optional in API data
+    group_uid: str | None = Field(
+        default=None, validation_alias=AliasPath("recipients", "group", "id")
+    )
+    """UID of the recipient `Group`, if present in `recipients.group.id`."""
     cancelled: bool | None = Field(default=None)
     """Same name in Spond API. Not always present. Use `is_cancelled` instead to
     always return a `bool`."""
@@ -104,6 +109,10 @@ class Event(BaseModel):
         Always `bool`, unlike `hidden`.
         """
         return bool(self.hidden)
+
+    def belongs_to(self, group: Group) -> bool:
+        """Return whether the event's recipient group matches `group`."""
+        return self.group_uid == group.uid
 
     @classmethod
     def list_from_data(cls, data: Iterable[DictFromJSON]) -> list[Self]:
