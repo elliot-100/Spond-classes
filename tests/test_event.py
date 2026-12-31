@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from spond_classes import Event
+from spond_classes import Event, Group
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -79,6 +79,7 @@ def test_from_dict_simple(simple_event_data: DictFromJSON) -> None:
     assert my_event.cancelled is None
     assert my_event.hidden is None
     assert my_event.invite_time is None
+    assert my_event.group_uid is None
     # - properties:
     assert str(my_event) == (
         "Event(uid='E1', heading='Event One', start_time: 2021-07-06 06:00:00+00:00, …)"
@@ -86,6 +87,28 @@ def test_from_dict_simple(simple_event_data: DictFromJSON) -> None:
     assert my_event.url == "https://spond.com/client/sponds/E1/"
     assert my_event.is_cancelled is False
     assert my_event.is_hidden is False
+
+
+def test_event_group(simple_event_data: DictFromJSON) -> None:
+    """Match an event to a full group using only the recipient group's ID."""
+    group = Group.from_dict(
+        {
+            "id": "G1",
+            "name": "Group One",
+            "members": [],
+            "roles": [],
+            "subGroups": [],
+            "fieldDefs": [],
+        },
+    )
+    event = Event.from_dict(
+        {**simple_event_data, "recipients": {"group": {"id": "G1"}}},
+    )
+
+    assert event.group_uid == group.uid
+    assert event.belongs_to(group)
+    assert not event.belongs_to(group.model_copy(update={"uid": "G2"}))
+    assert not Event.from_dict(simple_event_data).belongs_to(group)
 
 
 def test_from_dict__not_dict_raises_type_error() -> None:
